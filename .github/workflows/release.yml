@@ -256,9 +256,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          notes="RELEASE_NOTES_${version}.md"
-          if [ ! -f "$notes" ]; then
-            echo "::error::$notes is not in the tree; a release without notes is one nobody can review later"
+          notes="$(mktemp)"
+          # The per-release notes files became CHANGELOG.md, so this version's section is extracted from it.
+          if ! grep -q "^## v${version} " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for v${version}; a release without notes is a release nobody can review later"
+            exit 1
+          fi
+          awk -v want="## v${version} " '
+            index($0, want) == 1 { found = 1; next }
+            found && /^## v/ { exit }
+            found { print }
+          ' CHANGELOG.md > "$notes"
+          if [ ! -s "$notes" ]; then
+            echo "::error::the section for v${version} in CHANGELOG.md is empty"
             exit 1
           fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then

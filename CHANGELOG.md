@@ -4,7 +4,7 @@ Version boundaries are the git tags; the date after each version is the tag's cr
 entry is one change and what it settled, kept short on purpose — the commit message holds the full
 argument.
 
-## Unreleased
+## v1.7.7 — 2026-11-27
 
 ### Added
 
